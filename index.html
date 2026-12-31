@@ -1,47 +1,1486 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>An html by me</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="An article about the first AI virus, simulator computers, and the tokens needed to build them.">
+        <title>First AI virus</title>
         <style>
-            body {
-                background-color: #770000;
+            /* Hue 215 is blue, hue 360 is red. JavaScript moves --h as infection grows. */
+            :root {
+                --h: 215;
+                --t: 0;
+                --shake: 0.5;
+                --rain-opacity: 0.2;
             }
 
-            h2 {
-                color: #e20000;
-                margin-bottom: 8px;
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                min-height: 100vh;
+                margin: 0;
+                padding: 56px 16px;
+                font-family: "Segoe UI", Arial, sans-serif;
+                line-height: 1.8;
+                color: hsl(var(--h), 80%, 94%);
+                background:
+                    radial-gradient(circle at 12% 8%, hsla(var(--h), 90%, 56%, 0.36), transparent 42%),
+                    radial-gradient(circle at 88% 16%, hsla(var(--h), 95%, 68%, 0.24), transparent 40%),
+                    radial-gradient(circle at 50% 100%, hsla(var(--h), 75%, 45%, 0.25), transparent 46%),
+                    linear-gradient(160deg, hsl(var(--h), 60%, 6%), hsl(var(--h), 60%, 11%));
+                background-attachment: fixed;
+            }
+
+            article {
+                position: relative;
+                z-index: 2;
+                max-width: 740px;
+                margin: 0 auto;
+                padding: 48px clamp(20px, 5vw, 56px);
+                background: hsla(var(--h), 60%, 11%, 0.72);
+                border: 1px solid hsla(var(--h), 85%, 72%, 0.25);
+                border-radius: 24px;
+                box-shadow:
+                    0 30px 80px rgba(0, 0, 0, 0.55),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+                backdrop-filter: blur(14px);
+                animation: rise 0.7s ease-out both, flicker calc(10s - 7s * var(--t)) steps(1) infinite;
+            }
+
+            @keyframes rise {
+                from {
+                    opacity: 0;
+                    transform: translateY(18px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .kicker {
+                display: inline-block;
+                margin: 0 0 16px;
+                padding: 4px 12px;
+                font-size: 0.75rem;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: hsl(var(--h), 90%, 72%);
+                border: 1px solid hsla(var(--h), 90%, 70%, 0.45);
+                border-radius: 999px;
+                background: hsla(var(--h), 85%, 60%, 0.12);
+            }
+
+            .kicker::before {
+                content: "";
+                display: inline-block;
+                width: 7px;
+                height: 7px;
+                margin-right: 7px;
+                border-radius: 50%;
+                background: hsl(var(--h), 90%, 72%);
+                box-shadow: 0 0 8px hsl(var(--h), 90%, 72%);
+                animation: blink 1.1s steps(2, start) infinite;
+            }
+
+            @keyframes blink {
+                to {
+                    visibility: hidden;
+                }
+            }
+
+            h1 {
+                position: relative;
+                margin: 0 0 20px;
+                font-size: clamp(2rem, 5vw, 3rem);
+                line-height: 1.15;
+                letter-spacing: -0.02em;
+                background: linear-gradient(90deg, #ffffff, hsl(var(--h), 90%, 80%) 45%, hsl(var(--h), 90%, 62%));
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+
+            h1::before,
+            h1::after {
+                content: attr(data-text);
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                opacity: 0;
+            }
+
+            h1::before {
+                color: hsl(var(--h), 95%, 62%);
+                animation: glitch-a calc(7s - 5.2s * var(--t)) infinite linear;
+            }
+
+            h1::after {
+                color: rgba(255, 255, 255, 0.8);
+                animation: glitch-b calc(7.4s - 5.4s * var(--t)) infinite linear;
+            }
+
+            @keyframes glitch-a {
+                0%, 86%, 100% {
+                    clip-path: inset(0 0 100% 0);
+                    transform: translate(0);
+                    opacity: 0;
+                }
+                87% {
+                    clip-path: inset(10% 0 60% 0);
+                    transform: translate(-4px, 0);
+                    opacity: 1;
+                }
+                89% {
+                    clip-path: inset(50% 0 25% 0);
+                    transform: translate(3px, 0);
+                }
+                91% {
+                    clip-path: inset(70% 0 8% 0);
+                    transform: translate(-2px, 0);
+                }
+                93% {
+                    clip-path: inset(20% 0 50% 0);
+                    transform: translate(4px, 0);
+                }
+                95% {
+                    clip-path: inset(0 0 100% 0);
+                    opacity: 0;
+                }
+            }
+
+            @keyframes glitch-b {
+                0%, 78%, 100% {
+                    clip-path: inset(100% 0 0 0);
+                    transform: translate(0);
+                    opacity: 0;
+                }
+                79% {
+                    clip-path: inset(60% 0 10% 0);
+                    transform: translate(4px, 0);
+                    opacity: 1;
+                }
+                82% {
+                    clip-path: inset(25% 0 45% 0);
+                    transform: translate(-3px, 0);
+                }
+                85% {
+                    clip-path: inset(75% 0 5% 0);
+                    transform: translate(2px, 0);
+                }
+                88% {
+                    clip-path: inset(100% 0 0 0);
+                    opacity: 0;
+                }
             }
 
             hr {
-                border-bottom: 2px solid #dc2828;
-                border-top: 2px solid #ff3b3b;
+                height: 2px;
+                margin: 0 0 28px;
+                border: none;
+                background: linear-gradient(90deg, hsl(var(--h), 85%, 60%), hsl(var(--h), 90%, 72%), transparent);
             }
 
             p {
-                color: #c26363;
+                margin: 0 0 18px;
+                color: hsl(var(--h), 42%, 78%);
             }
 
-            .arial {
-                font-family: Arial, sans-serif;
+            .lead {
+                margin-bottom: 24px;
+                padding-left: 18px;
+                font-size: 1.12rem;
+                color: hsl(var(--h), 80%, 94%);
+                border-left: 3px solid hsl(var(--h), 90%, 72%);
+            }
+
+            p:last-of-type {
+                margin-bottom: 0;
+            }
+
+            /* Screen effects */
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: 10;
+                pointer-events: none;
+                background: repeating-linear-gradient(
+                    to bottom,
+                    rgba(255, 255, 255, 0.04) 0,
+                    rgba(255, 255, 255, 0.04) 1px,
+                    transparent 1px,
+                    transparent 4px
+                );
+                animation: scan calc(10s - 7s * var(--t)) linear infinite;
+            }
+
+            body::after {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: 11;
+                pointer-events: none;
+                background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.6) 100%);
+                animation: pulse 4s ease-in-out infinite;
+            }
+
+            @keyframes scan {
+                to {
+                    background-position: 0 40px;
+                }
+            }
+
+            @keyframes pulse {
+                0%, 100% {
+                    opacity: 0.65;
+                }
+                50% {
+                    opacity: 0.95;
+                }
+            }
+
+            @keyframes flicker {
+                0%, 100% { filter: none; }
+                90% { filter: none; }
+                91% { filter: brightness(1.1) saturate(1.2); }
+                92% { filter: brightness(0.82) hue-rotate(-8deg); }
+                93% { filter: none; }
+                95% { filter: brightness(1.14); }
+                96% { filter: none; }
+            }
+
+            body.glitching {
+                animation: shake 0.32s linear;
+            }
+
+            @keyframes shake {
+                0%, 100% {
+                    transform: translate(0, 0) skewX(0);
+                }
+                20% {
+                    transform: translate(calc(-4px * var(--shake)), calc(2px * var(--shake))) skewX(-0.7deg);
+                }
+                40% {
+                    transform: translate(calc(4px * var(--shake)), calc(-2px * var(--shake))) skewX(0.7deg);
+                }
+                60% {
+                    transform: translate(calc(-3px * var(--shake)), calc(2px * var(--shake))) skewX(-0.4deg);
+                }
+                80% {
+                    transform: translate(calc(3px * var(--shake)), calc(-1px * var(--shake))) skewX(0.4deg);
+                }
+            }
+
+            /* Digital rain */
+            #rain {
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                pointer-events: none;
+                opacity: var(--rain-opacity);
+            }
+
+            /* Sweeping red/blue beams */
+            .tear {
+                position: fixed;
+                top: -4%;
+                left: 0;
+                right: 0;
+                z-index: 12;
+                height: 2px;
+                pointer-events: none;
+                background: linear-gradient(90deg, transparent, hsl(var(--h), 85%, 60%), transparent);
+                box-shadow: 0 0 14px hsl(var(--h), 85%, 60%);
+                mix-blend-mode: screen;
+                animation: tear-sweep calc(12s - 7s * var(--t)) linear infinite;
+            }
+
+            .tear-2 {
+                height: 1px;
+                animation-duration: calc(16s - 9s * var(--t));
+                animation-delay: -3s;
+            }
+
+            @keyframes tear-sweep {
+                0% {
+                    top: -4%;
+                    opacity: 0;
+                }
+                8% {
+                    opacity: 1;
+                }
+                85% {
+                    opacity: 1;
+                }
+                100% {
+                    top: 104%;
+                    opacity: 0;
+                }
+            }
+
+            /* Infection badge */
+            .hud {
+                position: fixed;
+                top: 16px;
+                right: 18px;
+                z-index: 13;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 6px 12px;
+                font-family: Consolas, "Courier New", monospace;
+                font-size: 0.72rem;
+                letter-spacing: 0.12em;
+                color: hsl(var(--h), 85%, 80%);
+                background: hsla(var(--h), 70%, 6%, 0.78);
+                border: 1px solid hsla(var(--h), 85%, 70%, 0.4);
+                border-radius: 999px;
+                box-shadow: 0 0 18px hsla(var(--h), 85%, 60%, 0.25);
+                pointer-events: none;
+            }
+
+            .hud .dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: hsl(var(--h), 85%, 60%);
+                box-shadow: 0 0 8px hsl(var(--h), 85%, 60%);
+                animation: blink 0.9s steps(2, start) infinite;
+            }
+
+            /* Error pop-ups from 60% and virus icons from 80% */
+            .error-pop {
+                position: fixed;
+                z-index: 20;
+                max-width: 240px;
+                padding: 8px 12px;
+                font-family: Consolas, "Courier New", monospace;
+                font-size: 0.7rem;
+                letter-spacing: 0.04em;
+                color: hsl(var(--h), 85%, 80%);
+                background: hsla(var(--h), 70%, 7%, 0.88);
+                border: 1px solid hsla(var(--h), 85%, 65%, 0.5);
+                border-radius: 6px;
+                box-shadow: 0 0 18px hsla(var(--h), 85%, 60%, 0.3);
+                pointer-events: none;
+                animation: error-pop 1.4s ease forwards;
+            }
+
+            @keyframes error-pop {
+                0% {
+                    opacity: 0;
+                    transform: scale(0.9) translateY(6px);
+                }
+                10% {
+                    opacity: 1;
+                    transform: scale(1) translateY(0);
+                }
+                80% {
+                    opacity: 1;
+                }
+                100% {
+                    opacity: 0;
+                    transform: scale(1.04) translateY(-4px);
+                }
+            }
+
+            .virus {
+                position: fixed;
+                z-index: 19;
+                width: 30px;
+                height: 30px;
+                pointer-events: none;
+                animation: virus-pop 2.4s ease forwards;
+            }
+
+            @keyframes virus-pop {
+                0% {
+                    opacity: 0;
+                    transform: scale(0.2) rotate(-30deg);
+                }
+                15% {
+                    opacity: 1;
+                    transform: scale(1.15) rotate(10deg);
+                }
+                30% {
+                    transform: scale(1) rotate(0deg);
+                }
+                50% {
+                    transform: scale(1.08) rotate(-8deg);
+                }
+                70% {
+                    opacity: 1;
+                    transform: scale(1) rotate(6deg);
+                }
+                100% {
+                    opacity: 0;
+                    transform: scale(1.35) rotate(25deg);
+                }
+            }
+
+            /* End screen at 100% */
+            .dead-screen {
+                position: fixed;
+                inset: 0;
+                z-index: 30;
+                display: flex;
+                align-items: flex-end;
+                justify-content: center;
+                padding: 20px;
+                background: rgba(0, 0, 0, 0);
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transition: background-color 1.4s ease, opacity 1.4s ease, visibility 0s linear 1.4s;
+            }
+
+            body.dead .dead-screen {
+                background: rgba(0, 0, 0, 0.94);
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+                transition: background-color 1.4s ease, opacity 1.4s ease, visibility 0s;
+            }
+
+            .dead-screen p {
+                margin: 0;
+                font-family: Consolas, "Courier New", monospace;
+                font-size: 0.65rem;
+                letter-spacing: 0.08em;
+                color: hsl(var(--h), 50%, 55%);
+                text-align: center;
+            }
+
+            @media (max-width: 520px) {
+                body {
+                    padding: 24px 12px;
+                }
+
+                article {
+                    padding: 32px 20px;
+                    border-radius: 18px;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                article,
+                body::before,
+                body::after,
+                .kicker::before,
+                h1::before,
+                h1::after,
+                body.glitching,
+                .tear,
+                .hud .dot {
+                    animation: none;
+                }
+
+                h1::before,
+                h1::after,
+                #rain,
+                .tear {
+                    display: none;
+                }
             }
         </style>
     </head>
     <body>
-        <div class="arial">
-            <h2><b>First AI virus</b></h2>
+        <canvas id="rain" aria-hidden="true"></canvas>
+        <div class="tear" aria-hidden="true"></div>
+        <div class="tear tear-2" aria-hidden="true"></div>
+        <div class="hud" aria-hidden="true">
+            <span class="dot"></span>
+            <span id="hud-text">SYSTEM INFECTED</span>
+            <span id="hud-count">00%</span>
         </div>
-        <hr>
-        <div class="arial">
-            <p>I just found a new AI virus that makes the screen Jemstars.</p>
+
+        <article>
+            <p class="kicker">Tech story</p>
+            <h1 data-text="First AI virus">First AI virus</h1>
+            <hr>
+            <p class="lead">I just found a new AI virus that makes the screen Jemstars.</p>
             <p>But, before I tell you how it is made, I need to tell you it is just a simuator...</p>
             <p>So that mean it may not work on normal computer, but have a low chance of working. So we need several computers. I'm not asking for the controls of your computer, but I need a simulator computer.</p>
             <p>You might be asking what is a simulator computer, it's a fully working computer that is the same as a normal computer, but in a website. We are going to use Github for that. And when you reload the website, everything will becomes back.</p>
             <p>But the virus has to be created. So, I searched websites and websites for which app did scientists use to make the first AI virus. And it's a simple app: Codebuddy, cause that the only working AI that can code.</p>
             <p>But now we have Claude, Workbuddy, Deepseek, Gemini and more. So my best choice is Workbuddy because it is the best coding engine AI for now, but we had now faced another problem: Tokens.</p>
             <p>If you don't know what's a token, it is the thing that power up AI for writing answers or codes, but it needed money, even there AIs that don't need tokens, but I choosed workbuddy's best model, because it is the only model that can create viruses, so I need your help.</p>
+        </article>
+
+        <div class="dead-screen">
+            <p>Reload the website to continue checking the article</p>
         </div>
+
         <script>
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            if (!reduceMotion) {
+                const root = document.documentElement.style;
+                const canvas = document.getElementById("rain");
+                const ctx = canvas.getContext("2d");
+                const hudText = document.getElementById("hud-text");
+                const hudCount = document.getElementById("hud-count");
+
+                const glyphs = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン<>{}#$%&";
+                const junk = "!@#$%^&*<>?/\\|01";
+                const hudLabel = "SYSTEM INFECTED";
+                const fontSize = 16;
+
+                const errorMessages = [
+                    "ERROR 0x3F: memory corrupted",
+                    "ERROR: article data damaged",
+                    "ERROR: failed to read paragraph",
+                    "WARNING: system instability",
+                    "ERROR 0x60: virus spreading",
+                    "ERROR: renderer stopped responding",
+                ];
+
+                const virusIcon = `
+                    <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+                        <g stroke="#ff4d4d" stroke-width="4" stroke-linecap="round">
+                            <line x1="32" y1="4" x2="32" y2="16"/>
+                            <line x1="32" y1="48" x2="32" y2="60"/>
+                            <line x1="4" y1="32" x2="16" y2="32"/>
+                            <line x1="48" y1="32" x2="60" y2="32"/>
+                            <line x1="12" y1="12" x2="21" y2="21"/>
+                            <line x1="43" y1="43" x2="52" y2="52"/>
+                            <line x1="52" y1="12" x2="43" y2="21"/>
+                            <line x1="21" y1="43" x2="12" y2="52"/>
+                        </g>
+                        <circle cx="32" cy="32" r="17" fill="#b91c1c" stroke="#ff6b6b" stroke-width="3"/>
+                        <circle cx="25" cy="27" r="3" fill="#ffb3b3"/>
+                        <circle cx="38" cy="24" r="2.5" fill="#ffb3b3"/>
+                        <circle cx="35" cy="37" r="3" fill="#ffb3b3"/>
+                        <circle cx="24" cy="38" r="2.5" fill="#ffb3b3"/>
+                    </svg>`;
+
+                let infection = 0;
+                let columns = 0;
+                let drops = [];
+                let rainTimer;
+                let rainBase = "hsl(215, 90%, 62%)";
+                let rainBright = "hsl(215, 90%, 85%)";
+                let rainTrail = "hsla(215, 60%, 4%, 0.12)";
+
+                let errorTimer = null;
+                let virusTimer = null;
+                let errorsStarted = false;
+                let virusesStarted = false;
+
+                function setTheme(t) {
+                    const hue = 215 + 145 * t;
+                    root.setProperty("--h", hue);
+                    root.setProperty("--t", t);
+                    root.setProperty("--shake", 0.35 + 1.15 * t);
+                    root.setProperty("--rain-opacity", 0.16 + 0.3 * t);
+
+                    rainBase = "hsl(" + hue + ", 90%, 62%)";
+                    rainBright = "hsl(" + hue + ", 90%, 85%)";
+                    rainTrail = "hsla(" + hue + ", 60%, 4%, 0.12)";
+                }
+
+                function resizeRain() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                    columns = Math.floor(canvas.width / fontSize);
+                    drops = [];
+
+                    for (let i = 0; i < columns; i++) {
+                        drops.push(Math.random() * (canvas.height / fontSize));
+                    }
+                }
+
+                function drawRain() {
+                    ctx.fillStyle = rainTrail;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.font = fontSize + "px monospace";
+
+                    for (let i = 0; i < columns; i++) {
+                        const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+                        ctx.fillStyle = Math.random() > 0.92 ? rainBright : rainBase;
+                        ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+
+                        if (drops[i] * fontSize > canvas.height && Math.random() > 0.97) {
+                            drops[i] = 0;
+                        }
+
+                        drops[i]++;
+                    }
+                }
+
+                function scrambleHud() {
+                    let ticks = 0;
+
+                    const timer = setInterval(() => {
+                        hudText.textContent = hudLabel
+                            .split("")
+                            .map((c) => (c === " " ? " " : Math.random() > 0.5 ? junk[Math.floor(Math.random() * junk.length)] : c))
+                            .join("");
+
+                        ticks++;
+
+                        if (ticks > 8) {
+                            clearInterval(timer);
+                            hudText.textContent = hudLabel;
+                        }
+                    }, 60);
+                }
+
+                function scheduleGlitch() {
+                    const t = infection / 100;
+                    const wait = 800 + (1 - t) * 5500 + Math.random() * (600 + (1 - t) * 4500);
+
+                    setTimeout(() => {
+                        if (infection >= 100) {
+                            return;
+                        }
+
+                        const now = infection / 100;
+                        document.body.classList.add("glitching");
+                        scrambleHud();
+                        setTimeout(() => document.body.classList.remove("glitching"), 180 + now * 420);
+                        scheduleGlitch();
+                    }, wait);
+                }
+
+                function spawnError() {
+                    const box = document.createElement("div");
+                    box.className = "error-pop";
+                    box.textContent = "⚠ " + errorMessages[Math.floor(Math.random() * errorMessages.length)];
+
+                    const maxX = Math.max(0, window.innerWidth - 280);
+                    const maxY = Math.max(0, window.innerHeight - 160);
+                    box.style.left = 20 + Math.random() * maxX + "px";
+                    box.style.top = 70 + Math.random() * maxY + "px";
+
+                    document.body.appendChild(box);
+                    setTimeout(() => box.remove(), 1500);
+                }
+
+                function errorLoop() {
+                    if (infection >= 100) {
+                        return;
+                    }
+
+                    const t = Math.max(0, Math.min(1, (infection - 60) / 40));
+                    const count = 1 + Math.floor(t * 3);
+
+                    for (let i = 0; i < count; i++) {
+                        spawnError();
+                    }
+
+                    errorTimer = setTimeout(errorLoop, 1800 - t * 1550 + Math.random() * 300);
+                }
+
+                function spawnVirus() {
+                    const icon = document.createElement("div");
+                    icon.className = "virus";
+                    icon.innerHTML = virusIcon;
+
+                    const maxX = Math.max(0, window.innerWidth - 40);
+                    const maxY = Math.max(0, window.innerHeight - 40);
+                    icon.style.left = Math.random() * maxX + "px";
+                    icon.style.top = Math.random() * maxY + "px";
+
+                    document.body.appendChild(icon);
+                    setTimeout(() => icon.remove(), 2500);
+                }
+
+                function virusLoop() {
+                    if (infection >= 100) {
+                        return;
+                    }
+
+                    const t = Math.max(0, Math.min(1, (infection - 80) / 20));
+                    const count = 1 + Math.floor(t * 3);
+
+                    for (let i = 0; i < count; i++) {
+                        spawnVirus();
+                    }
+
+                    virusTimer = setTimeout(virusLoop, 1600 - t * 1350 + Math.random() * 300);
+                }
+
+                setTheme(0);
+                resizeRain();
+                window.addEventListener("resize", resizeRain);
+                rainTimer = setInterval(drawRain, 55);
+                scheduleGlitch();
+
+                const infectionTimer = setInterval(() => {
+                    infection += 0.8 + Math.random() * 2.4;
+
+                    if (infection >= 100) {
+                        infection = 100;
+                        clearInterval(infectionTimer);
+                        clearInterval(rainTimer);
+                        clearTimeout(errorTimer);
+                        clearTimeout(virusTimer);
+                        document.querySelectorAll(".error-pop, .virus").forEach((el) => el.remove());
+                        document.body.classList.remove("glitching");
+                        document.body.classList.add("dead");
+                    }
+
+                    if (infection >= 60 && infection < 100 && !errorsStarted) {
+                        errorsStarted = true;
+                        errorLoop();
+                    }
+
+                    if (infection >= 80 && infection < 100 && !virusesStarted) {
+                        virusesStarted = true;
+                        virusLoop();
+                    }
+
+                    hudCount.textContent = String(Math.floor(infection)).padStart(2, "0") + "%";
+                    setTheme(infection / 100);
+                }, 700);
+            }
+        </script>
+    </body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="An article about the first AI virus, simulator computers, and the tokens needed to build them.">
+        <title>First AI virus</title>
+        <style>
+            /* Hue 215 is blue, hue 360 is red. JavaScript moves --h as infection grows. */
+            :root {
+                --h: 215;
+                --t: 0;
+                --shake: 0.5;
+                --rain-opacity: 0.2;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                min-height: 100vh;
+                margin: 0;
+                padding: 56px 16px;
+                font-family: "Segoe UI", Arial, sans-serif;
+                line-height: 1.8;
+                color: hsl(var(--h), 80%, 94%);
+                background:
+                    radial-gradient(circle at 12% 8%, hsla(var(--h), 90%, 56%, 0.36), transparent 42%),
+                    radial-gradient(circle at 88% 16%, hsla(var(--h), 95%, 68%, 0.24), transparent 40%),
+                    radial-gradient(circle at 50% 100%, hsla(var(--h), 75%, 45%, 0.25), transparent 46%),
+                    linear-gradient(160deg, hsl(var(--h), 60%, 6%), hsl(var(--h), 60%, 11%));
+                background-attachment: fixed;
+            }
+
+            article {
+                position: relative;
+                z-index: 2;
+                max-width: 740px;
+                margin: 0 auto;
+                padding: 48px clamp(20px, 5vw, 56px);
+                background: hsla(var(--h), 60%, 11%, 0.72);
+                border: 1px solid hsla(var(--h), 85%, 72%, 0.25);
+                border-radius: 24px;
+                box-shadow:
+                    0 30px 80px rgba(0, 0, 0, 0.55),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+                backdrop-filter: blur(14px);
+                animation: rise 0.7s ease-out both, flicker calc(10s - 7s * var(--t)) steps(1) infinite;
+            }
+
+            @keyframes rise {
+                from {
+                    opacity: 0;
+                    transform: translateY(18px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .kicker {
+                display: inline-block;
+                margin: 0 0 16px;
+                padding: 4px 12px;
+                font-size: 0.75rem;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: hsl(var(--h), 90%, 72%);
+                border: 1px solid hsla(var(--h), 90%, 70%, 0.45);
+                border-radius: 999px;
+                background: hsla(var(--h), 85%, 60%, 0.12);
+            }
+
+            .kicker::before {
+                content: "";
+                display: inline-block;
+                width: 7px;
+                height: 7px;
+                margin-right: 7px;
+                border-radius: 50%;
+                background: hsl(var(--h), 90%, 72%);
+                box-shadow: 0 0 8px hsl(var(--h), 90%, 72%);
+                animation: blink 1.1s steps(2, start) infinite;
+            }
+
+            @keyframes blink {
+                to {
+                    visibility: hidden;
+                }
+            }
+
+            h1 {
+                position: relative;
+                margin: 0 0 20px;
+                font-size: clamp(2rem, 5vw, 3rem);
+                line-height: 1.15;
+                letter-spacing: -0.02em;
+                background: linear-gradient(90deg, #ffffff, hsl(var(--h), 90%, 80%) 45%, hsl(var(--h), 90%, 62%));
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+
+            h1::before,
+            h1::after {
+                content: attr(data-text);
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                opacity: 0;
+            }
+
+            h1::before {
+                color: hsl(var(--h), 95%, 62%);
+                animation: glitch-a calc(7s - 5.2s * var(--t)) infinite linear;
+            }
+
+            h1::after {
+                color: rgba(255, 255, 255, 0.8);
+                animation: glitch-b calc(7.4s - 5.4s * var(--t)) infinite linear;
+            }
+
+            @keyframes glitch-a {
+                0%, 86%, 100% {
+                    clip-path: inset(0 0 100% 0);
+                    transform: translate(0);
+                    opacity: 0;
+                }
+                87% {
+                    clip-path: inset(10% 0 60% 0);
+                    transform: translate(-4px, 0);
+                    opacity: 1;
+                }
+                89% {
+                    clip-path: inset(50% 0 25% 0);
+                    transform: translate(3px, 0);
+                }
+                91% {
+                    clip-path: inset(70% 0 8% 0);
+                    transform: translate(-2px, 0);
+                }
+                93% {
+                    clip-path: inset(20% 0 50% 0);
+                    transform: translate(4px, 0);
+                }
+                95% {
+                    clip-path: inset(0 0 100% 0);
+                    opacity: 0;
+                }
+            }
+
+            @keyframes glitch-b {
+                0%, 78%, 100% {
+                    clip-path: inset(100% 0 0 0);
+                    transform: translate(0);
+                    opacity: 0;
+                }
+                79% {
+                    clip-path: inset(60% 0 10% 0);
+                    transform: translate(4px, 0);
+                    opacity: 1;
+                }
+                82% {
+                    clip-path: inset(25% 0 45% 0);
+                    transform: translate(-3px, 0);
+                }
+                85% {
+                    clip-path: inset(75% 0 5% 0);
+                    transform: translate(2px, 0);
+                }
+                88% {
+                    clip-path: inset(100% 0 0 0);
+                    opacity: 0;
+                }
+            }
+
+            hr {
+                height: 2px;
+                margin: 0 0 28px;
+                border: none;
+                background: linear-gradient(90deg, hsl(var(--h), 85%, 60%), hsl(var(--h), 90%, 72%), transparent);
+            }
+
+            p {
+                margin: 0 0 18px;
+                color: hsl(var(--h), 42%, 78%);
+            }
+
+            .lead {
+                margin-bottom: 24px;
+                padding-left: 18px;
+                font-size: 1.12rem;
+                color: hsl(var(--h), 80%, 94%);
+                border-left: 3px solid hsl(var(--h), 90%, 72%);
+            }
+
+            p:last-of-type {
+                margin-bottom: 0;
+            }
+
+            /* Screen effects */
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: 10;
+                pointer-events: none;
+                background: repeating-linear-gradient(
+                    to bottom,
+                    rgba(255, 255, 255, 0.04) 0,
+                    rgba(255, 255, 255, 0.04) 1px,
+                    transparent 1px,
+                    transparent 4px
+                );
+                animation: scan calc(10s - 7s * var(--t)) linear infinite;
+            }
+
+            body::after {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: 11;
+                pointer-events: none;
+                background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.6) 100%);
+                animation: pulse 4s ease-in-out infinite;
+            }
+
+            @keyframes scan {
+                to {
+                    background-position: 0 40px;
+                }
+            }
+
+            @keyframes pulse {
+                0%, 100% {
+                    opacity: 0.65;
+                }
+                50% {
+                    opacity: 0.95;
+                }
+            }
+
+            @keyframes flicker {
+                0%, 100% { filter: none; }
+                90% { filter: none; }
+                91% { filter: brightness(1.1) saturate(1.2); }
+                92% { filter: brightness(0.82) hue-rotate(-8deg); }
+                93% { filter: none; }
+                95% { filter: brightness(1.14); }
+                96% { filter: none; }
+            }
+
+            body.glitching {
+                animation: shake 0.32s linear;
+            }
+
+            @keyframes shake {
+                0%, 100% {
+                    transform: translate(0, 0) skewX(0);
+                }
+                20% {
+                    transform: translate(calc(-4px * var(--shake)), calc(2px * var(--shake))) skewX(-0.7deg);
+                }
+                40% {
+                    transform: translate(calc(4px * var(--shake)), calc(-2px * var(--shake))) skewX(0.7deg);
+                }
+                60% {
+                    transform: translate(calc(-3px * var(--shake)), calc(2px * var(--shake))) skewX(-0.4deg);
+                }
+                80% {
+                    transform: translate(calc(3px * var(--shake)), calc(-1px * var(--shake))) skewX(0.4deg);
+                }
+            }
+
+            /* Digital rain */
+            #rain {
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                pointer-events: none;
+                opacity: var(--rain-opacity);
+            }
+
+            /* Sweeping red/blue beams */
+            .tear {
+                position: fixed;
+                top: -4%;
+                left: 0;
+                right: 0;
+                z-index: 12;
+                height: 2px;
+                pointer-events: none;
+                background: linear-gradient(90deg, transparent, hsl(var(--h), 85%, 60%), transparent);
+                box-shadow: 0 0 14px hsl(var(--h), 85%, 60%);
+                mix-blend-mode: screen;
+                animation: tear-sweep calc(12s - 7s * var(--t)) linear infinite;
+            }
+
+            .tear-2 {
+                height: 1px;
+                animation-duration: calc(16s - 9s * var(--t));
+                animation-delay: -3s;
+            }
+
+            @keyframes tear-sweep {
+                0% {
+                    top: -4%;
+                    opacity: 0;
+                }
+                8% {
+                    opacity: 1;
+                }
+                85% {
+                    opacity: 1;
+                }
+                100% {
+                    top: 104%;
+                    opacity: 0;
+                }
+            }
+
+            /* Infection badge */
+            .hud {
+                position: fixed;
+                top: 16px;
+                right: 18px;
+                z-index: 13;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 6px 12px;
+                font-family: Consolas, "Courier New", monospace;
+                font-size: 0.72rem;
+                letter-spacing: 0.12em;
+                color: hsl(var(--h), 85%, 80%);
+                background: hsla(var(--h), 70%, 6%, 0.78);
+                border: 1px solid hsla(var(--h), 85%, 70%, 0.4);
+                border-radius: 999px;
+                box-shadow: 0 0 18px hsla(var(--h), 85%, 60%, 0.25);
+                pointer-events: none;
+            }
+
+            .hud .dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: hsl(var(--h), 85%, 60%);
+                box-shadow: 0 0 8px hsl(var(--h), 85%, 60%);
+                animation: blink 0.9s steps(2, start) infinite;
+            }
+
+            /* Error pop-ups from 60% and virus icons from 80% */
+            .error-pop {
+                position: fixed;
+                z-index: 20;
+                max-width: 240px;
+                padding: 8px 12px;
+                font-family: Consolas, "Courier New", monospace;
+                font-size: 0.7rem;
+                letter-spacing: 0.04em;
+                color: hsl(var(--h), 85%, 80%);
+                background: hsla(var(--h), 70%, 7%, 0.88);
+                border: 1px solid hsla(var(--h), 85%, 65%, 0.5);
+                border-radius: 6px;
+                box-shadow: 0 0 18px hsla(var(--h), 85%, 60%, 0.3);
+                pointer-events: none;
+                animation: error-pop 1.4s ease forwards;
+            }
+
+            @keyframes error-pop {
+                0% {
+                    opacity: 0;
+                    transform: scale(0.9) translateY(6px);
+                }
+                10% {
+                    opacity: 1;
+                    transform: scale(1) translateY(0);
+                }
+                80% {
+                    opacity: 1;
+                }
+                100% {
+                    opacity: 0;
+                    transform: scale(1.04) translateY(-4px);
+                }
+            }
+
+            .virus {
+                position: fixed;
+                z-index: 19;
+                width: 30px;
+                height: 30px;
+                pointer-events: none;
+                animation: virus-pop 2.4s ease forwards;
+            }
+
+            @keyframes virus-pop {
+                0% {
+                    opacity: 0;
+                    transform: scale(0.2) rotate(-30deg);
+                }
+                15% {
+                    opacity: 1;
+                    transform: scale(1.15) rotate(10deg);
+                }
+                30% {
+                    transform: scale(1) rotate(0deg);
+                }
+                50% {
+                    transform: scale(1.08) rotate(-8deg);
+                }
+                70% {
+                    opacity: 1;
+                    transform: scale(1) rotate(6deg);
+                }
+                100% {
+                    opacity: 0;
+                    transform: scale(1.35) rotate(25deg);
+                }
+            }
+
+            /* End screen at 100% */
+            .dead-screen {
+                position: fixed;
+                inset: 0;
+                z-index: 30;
+                display: flex;
+                align-items: flex-end;
+                justify-content: center;
+                padding: 20px;
+                background: rgba(0, 0, 0, 0);
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transition: background-color 1.4s ease, opacity 1.4s ease, visibility 0s linear 1.4s;
+            }
+
+            body.dead .dead-screen {
+                background: rgba(0, 0, 0, 0.94);
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+                transition: background-color 1.4s ease, opacity 1.4s ease, visibility 0s;
+            }
+
+            .dead-screen p {
+                margin: 0;
+                font-family: Consolas, "Courier New", monospace;
+                font-size: 0.65rem;
+                letter-spacing: 0.08em;
+                color: hsl(var(--h), 50%, 55%);
+                text-align: center;
+            }
+
+            @media (max-width: 520px) {
+                body {
+                    padding: 24px 12px;
+                }
+
+                article {
+                    padding: 32px 20px;
+                    border-radius: 18px;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                article,
+                body::before,
+                body::after,
+                .kicker::before,
+                h1::before,
+                h1::after,
+                body.glitching,
+                .tear,
+                .hud .dot {
+                    animation: none;
+                }
+
+                h1::before,
+                h1::after,
+                #rain,
+                .tear {
+                    display: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="rain" aria-hidden="true"></canvas>
+        <div class="tear" aria-hidden="true"></div>
+        <div class="tear tear-2" aria-hidden="true"></div>
+        <div class="hud" aria-hidden="true">
+            <span class="dot"></span>
+            <span id="hud-text">SYSTEM INFECTED</span>
+            <span id="hud-count">00%</span>
+        </div>
+
+        <article>
+            <p class="kicker">Tech story</p>
+            <h1 data-text="First AI virus">First AI virus</h1>
+            <hr>
+            <p class="lead">I just found a new AI virus that makes the screen Jemstars.</p>
+            <p>But, before I tell you how it is made, I need to tell you it is just a simuator...</p>
+            <p>So that mean it may not work on normal computer, but have a low chance of working. So we need several computers. I'm not asking for the controls of your computer, but I need a simulator computer.</p>
+            <p>You might be asking what is a simulator computer, it's a fully working computer that is the same as a normal computer, but in a website. We are going to use Github for that. And when you reload the website, everything will becomes back.</p>
+            <p>But the virus has to be created. So, I searched websites and websites for which app did scientists use to make the first AI virus. And it's a simple app: Codebuddy, cause that the only working AI that can code.</p>
+            <p>But now we have Claude, Workbuddy, Deepseek, Gemini and more. So my best choice is Workbuddy because it is the best coding engine AI for now, but we had now faced another problem: Tokens.</p>
+            <p>If you don't know what's a token, it is the thing that power up AI for writing answers or codes, but it needed money, even there AIs that don't need tokens, but I choosed workbuddy's best model, because it is the only model that can create viruses, so I need your help.</p>
+        </article>
+
+        <div class="dead-screen">
+            <p>Reload the website to continue checking the article</p>
+        </div>
+
+        <script>
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            if (!reduceMotion) {
+                const root = document.documentElement.style;
+                const canvas = document.getElementById("rain");
+                const ctx = canvas.getContext("2d");
+                const hudText = document.getElementById("hud-text");
+                const hudCount = document.getElementById("hud-count");
+
+                const glyphs = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン<>{}#$%&";
+                const junk = "!@#$%^&*<>?/\\|01";
+                const hudLabel = "SYSTEM INFECTED";
+                const fontSize = 16;
+
+                const errorMessages = [
+                    "ERROR 0x3F: memory corrupted",
+                    "ERROR: article data damaged",
+                    "ERROR: failed to read paragraph",
+                    "WARNING: system instability",
+                    "ERROR 0x60: virus spreading",
+                    "ERROR: renderer stopped responding",
+                ];
+
+                const virusIcon = `
+                    <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+                        <g stroke="#ff4d4d" stroke-width="4" stroke-linecap="round">
+                            <line x1="32" y1="4" x2="32" y2="16"/>
+                            <line x1="32" y1="48" x2="32" y2="60"/>
+                            <line x1="4" y1="32" x2="16" y2="32"/>
+                            <line x1="48" y1="32" x2="60" y2="32"/>
+                            <line x1="12" y1="12" x2="21" y2="21"/>
+                            <line x1="43" y1="43" x2="52" y2="52"/>
+                            <line x1="52" y1="12" x2="43" y2="21"/>
+                            <line x1="21" y1="43" x2="12" y2="52"/>
+                        </g>
+                        <circle cx="32" cy="32" r="17" fill="#b91c1c" stroke="#ff6b6b" stroke-width="3"/>
+                        <circle cx="25" cy="27" r="3" fill="#ffb3b3"/>
+                        <circle cx="38" cy="24" r="2.5" fill="#ffb3b3"/>
+                        <circle cx="35" cy="37" r="3" fill="#ffb3b3"/>
+                        <circle cx="24" cy="38" r="2.5" fill="#ffb3b3"/>
+                    </svg>`;
+
+                let infection = 0;
+                let columns = 0;
+                let drops = [];
+                let rainTimer;
+                let rainBase = "hsl(215, 90%, 62%)";
+                let rainBright = "hsl(215, 90%, 85%)";
+                let rainTrail = "hsla(215, 60%, 4%, 0.12)";
+
+                let errorTimer = null;
+                let virusTimer = null;
+                let errorsStarted = false;
+                let virusesStarted = false;
+
+                function setTheme(t) {
+                    const hue = 215 + 145 * t;
+                    root.setProperty("--h", hue);
+                    root.setProperty("--t", t);
+                    root.setProperty("--shake", 0.35 + 1.15 * t);
+                    root.setProperty("--rain-opacity", 0.16 + 0.3 * t);
+
+                    rainBase = "hsl(" + hue + ", 90%, 62%)";
+                    rainBright = "hsl(" + hue + ", 90%, 85%)";
+                    rainTrail = "hsla(" + hue + ", 60%, 4%, 0.12)";
+                }
+
+                function resizeRain() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                    columns = Math.floor(canvas.width / fontSize);
+                    drops = [];
+
+                    for (let i = 0; i < columns; i++) {
+                        drops.push(Math.random() * (canvas.height / fontSize));
+                    }
+                }
+
+                function drawRain() {
+                    ctx.fillStyle = rainTrail;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.font = fontSize + "px monospace";
+
+                    for (let i = 0; i < columns; i++) {
+                        const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+                        ctx.fillStyle = Math.random() > 0.92 ? rainBright : rainBase;
+                        ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+
+                        if (drops[i] * fontSize > canvas.height && Math.random() > 0.97) {
+                            drops[i] = 0;
+                        }
+
+                        drops[i]++;
+                    }
+                }
+
+                function scrambleHud() {
+                    let ticks = 0;
+
+                    const timer = setInterval(() => {
+                        hudText.textContent = hudLabel
+                            .split("")
+                            .map((c) => (c === " " ? " " : Math.random() > 0.5 ? junk[Math.floor(Math.random() * junk.length)] : c))
+                            .join("");
+
+                        ticks++;
+
+                        if (ticks > 8) {
+                            clearInterval(timer);
+                            hudText.textContent = hudLabel;
+                        }
+                    }, 60);
+                }
+
+                function scheduleGlitch() {
+                    const t = infection / 100;
+                    const wait = 800 + (1 - t) * 5500 + Math.random() * (600 + (1 - t) * 4500);
+
+                    setTimeout(() => {
+                        if (infection >= 100) {
+                            return;
+                        }
+
+                        const now = infection / 100;
+                        document.body.classList.add("glitching");
+                        scrambleHud();
+                        setTimeout(() => document.body.classList.remove("glitching"), 180 + now * 420);
+                        scheduleGlitch();
+                    }, wait);
+                }
+
+                function spawnError() {
+                    const box = document.createElement("div");
+                    box.className = "error-pop";
+                    box.textContent = "⚠ " + errorMessages[Math.floor(Math.random() * errorMessages.length)];
+
+                    const maxX = Math.max(0, window.innerWidth - 280);
+                    const maxY = Math.max(0, window.innerHeight - 160);
+                    box.style.left = 20 + Math.random() * maxX + "px";
+                    box.style.top = 70 + Math.random() * maxY + "px";
+
+                    document.body.appendChild(box);
+                    setTimeout(() => box.remove(), 1500);
+                }
+
+                function errorLoop() {
+                    if (infection >= 100) {
+                        return;
+                    }
+
+                    const t = Math.max(0, Math.min(1, (infection - 60) / 40));
+                    const count = 1 + Math.floor(t * 3);
+
+                    for (let i = 0; i < count; i++) {
+                        spawnError();
+                    }
+
+                    errorTimer = setTimeout(errorLoop, 1800 - t * 1550 + Math.random() * 300);
+                }
+
+                function spawnVirus() {
+                    const icon = document.createElement("div");
+                    icon.className = "virus";
+                    icon.innerHTML = virusIcon;
+
+                    const maxX = Math.max(0, window.innerWidth - 40);
+                    const maxY = Math.max(0, window.innerHeight - 40);
+                    icon.style.left = Math.random() * maxX + "px";
+                    icon.style.top = Math.random() * maxY + "px";
+
+                    document.body.appendChild(icon);
+                    setTimeout(() => icon.remove(), 2500);
+                }
+
+                function virusLoop() {
+                    if (infection >= 100) {
+                        return;
+                    }
+
+                    const t = Math.max(0, Math.min(1, (infection - 80) / 20));
+                    const count = 1 + Math.floor(t * 3);
+
+                    for (let i = 0; i < count; i++) {
+                        spawnVirus();
+                    }
+
+                    virusTimer = setTimeout(virusLoop, 1600 - t * 1350 + Math.random() * 300);
+                }
+
+                setTheme(0);
+                resizeRain();
+                window.addEventListener("resize", resizeRain);
+                rainTimer = setInterval(drawRain, 55);
+                scheduleGlitch();
+
+                const infectionTimer = setInterval(() => {
+                    infection += 0.8 + Math.random() * 2.4;
+
+                    if (infection >= 100) {
+                        infection = 100;
+                        clearInterval(infectionTimer);
+                        clearInterval(rainTimer);
+                        clearTimeout(errorTimer);
+                        clearTimeout(virusTimer);
+                        document.querySelectorAll(".error-pop, .virus").forEach((el) => el.remove());
+                        document.body.classList.remove("glitching");
+                        document.body.classList.add("dead");
+                    }
+
+                    if (infection >= 60 && infection < 100 && !errorsStarted) {
+                        errorsStarted = true;
+                        errorLoop();
+                    }
+
+                    if (infection >= 80 && infection < 100 && !virusesStarted) {
+                        virusesStarted = true;
+                        virusLoop();
+                    }
+
+                    hudCount.textContent = String(Math.floor(infection)).padStart(2, "0") + "%";
+                    setTheme(infection / 100);
+                }, 700);
+            }
         </script>
     </body>
 </html>
